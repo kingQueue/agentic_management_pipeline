@@ -1,0 +1,14 @@
+{
+  "gmail": {
+    "url": "https://gmailmcp.googleapis.com/mcp/v1",
+    "self_mode_url": "https://gmailmcp.googleapis.com/mcp/v1self",
+    "transport": "streamable_http",
+    "auth": "google_oauth_2"
+  },
+  "google_calendar": {
+    "url": "https://calendarmcp.googleapis.com/mcp/v1",
+    "self_mode_url": "https://calendarmcp.googleapis.com/mcp/v1self",
+    "transport": "streamable_http",
+    "auth": "google_oauth_2"
+  }
+}
