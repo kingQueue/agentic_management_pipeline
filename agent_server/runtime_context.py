@@ -125,10 +125,52 @@ def calendar_create_event(summary: str, start_time: str, end_time: str, descript
     return _google().call("calendar", "create_event", preview)
 
 
+GMAIL_MCP_TOOLS = {
+    "create_draft", "update_draft", "send_message", "reply", "forward",
+    "list_drafts", "get_draft", "get_thread", "get_message", "search_threads",
+    "label_thread", "unlabel_thread", "apply_sensitive_thread_label", "trash_thread",
+    "untrash_thread", "mark_thread_spam", "unmark_thread_spam", "list_labels",
+    "label_message", "update_message_labels", "unlabel_message",
+    "apply_sensitive_message_label", "trash_message", "untrash_message",
+    "mark_message_spam", "unmark_message_spam", "create_label", "create_filter",
+    "update_label", "list_filters",
+}
+GMAIL_READ_ONLY = {"list_drafts", "get_draft", "get_thread", "get_message", "search_threads", "list_labels", "list_filters"}
+GMAIL_PRIMARY_ONLY = {"send_message", "reply", "forward", "apply_sensitive_thread_label", "apply_sensitive_message_label"}
+
+
+@tool
+def gmail_mcp(tool_name: str, arguments: dict, confirmed: bool = False) -> dict:
+    """Call any live Gmail MCP tool. Every mutating action requires an exact preview and explicit user confirmation."""
+    if tool_name not in GMAIL_MCP_TOOLS:
+        raise ValueError(f"Unsupported Gmail MCP tool: {tool_name}")
+    if tool_name not in GMAIL_READ_ONLY and not confirmed:
+        return {"executed": False, "requires_confirmation": True, "tool_name": tool_name, "arguments": arguments}
+    server = "gmail_approved" if tool_name in GMAIL_PRIMARY_ONLY else "gmail"
+    return _google().call(server, tool_name, arguments)
+
+
+CALENDAR_MCP_TOOLS = {
+    "list_events", "get_event", "list_calendars", "suggest_time",
+    "create_event", "update_event", "respond_to_event", "search_events",
+}
+CALENDAR_READ_ONLY = {"list_events", "get_event", "list_calendars", "suggest_time", "search_events"}
+
+
+@tool
+def calendar_mcp(tool_name: str, arguments: dict, confirmed: bool = False) -> dict:
+    """Call any live Calendar MCP tool. Creating, updating, or responding to an event requires explicit confirmation."""
+    if tool_name not in CALENDAR_MCP_TOOLS:
+        raise ValueError(f"Unsupported Calendar MCP tool: {tool_name}")
+    if tool_name not in CALENDAR_READ_ONLY and not confirmed:
+        return {"executed": False, "requires_confirmation": True, "tool_name": tool_name, "arguments": arguments}
+    return _google().call("calendar", tool_name, arguments)
+
+
 BUILTIN_TOOLS = [
     remember, recall, search_knowledge, list_knowledge, delete_knowledge,
     save_project_record, get_assistant_state, update_assistant_state,
     google_workspace_status, gmail_search_threads, gmail_get_thread,
     gmail_create_draft, gmail_send_message, calendar_list_events,
-    calendar_create_event,
+    calendar_create_event, gmail_mcp, calendar_mcp,
 ]

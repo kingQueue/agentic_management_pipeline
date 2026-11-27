@@ -4,7 +4,7 @@ Agentic Management Pipeline is a private, local LangChain/LangGraph personal-ass
 
 Kaepora can maintain durable state, curate a private RAG store, summarize Gmail, create drafts, send confirmed email, read and update Google Calendar, and produce a formatted DOCX resume using verified project records.
 
-The default model provider is the local Ollama service at `http://127.0.0.1:11434`, using `qwen2.5:1.5b`. Set `AGENT_PROVIDER=openai` and `AGENT_MODEL` in `.env` to opt into an OpenAI model instead. Character Room's `/api/tags` compatibility endpoint mirrors installed Ollama models when local mode is enabled.
+The default model provider is the local Ollama service at `http://127.0.0.1:11434`, using `qwen3:30b-a3b` for reliable structured tool calls. Set `AGENT_PROVIDER=openai` and `AGENT_MODEL` in `.env` to opt into an OpenAI model instead. Character Room's `/api/tags` compatibility endpoint mirrors installed Ollama models when local mode is enabled.
 
 ## Safety model
 

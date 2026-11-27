@@ -33,7 +33,7 @@ class AgentRuntime:
         self.root = Path(root)
         self.project_root = self.root.parent
         self.provider = os.getenv("AGENT_PROVIDER", "ollama").strip().casefold()
-        self.model_name = os.getenv("AGENT_MODEL", "qwen2.5:1.5b" if self.provider == "ollama" else "gpt-5-nano")
+        self.model_name = os.getenv("AGENT_MODEL", "qwen3:30b-a3b" if self.provider == "ollama" else "gpt-5-nano")
         self.ollama_base_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
         self.store = AgentStore(os.getenv("AGENT_DB", str(self.project_root / "rag_data" / "assistant.sqlite3")))
         self.registry = ExtensionRegistry(self.root / "extensions")
