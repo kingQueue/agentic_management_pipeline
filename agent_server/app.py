@@ -61,6 +61,7 @@ async def health(_: Request) -> JSONResponse:
     return JSONResponse({
         "ok": True,
         "service": "agentic-management-pipeline",
+        "provider": runtime.provider,
         "model": runtime.model_name,
         "tools": len(runtime.registry.tools),
         "skills": len(runtime.registry.skills),
@@ -124,6 +125,15 @@ async def delete_document(request: Request) -> JSONResponse:
 
 
 async def ollama_tags(_: Request) -> JSONResponse:
+    if runtime.provider == "ollama":
+        try:
+            import httpx
+
+            response = httpx.get(f"{runtime.ollama_base_url.rstrip('/')}/api/tags", timeout=10)
+            response.raise_for_status()
+            return JSONResponse(response.json())
+        except Exception:
+            pass
     return JSONResponse({"models": [{"name": runtime.model_name, "model": runtime.model_name}]})
 
 

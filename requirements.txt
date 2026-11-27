@@ -4,6 +4,7 @@ google-auth-oauthlib>=1.2.0
 httpx>=0.28.0
 jupyterlab>=4.5.9
 langchain-core>=1.3.3
+langchain-ollama>=1.0.0
 langchain-openai>=1.7.3
 langgraph>=1.0.3
 python-dotenv>=1.2.0

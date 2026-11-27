@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
@@ -31,12 +32,21 @@ class AgentRuntime:
     def __init__(self, root: str | Path):
         self.root = Path(root)
         self.project_root = self.root.parent
-        self.model_name = os.getenv("AGENT_MODEL", "gpt-5-nano")
+        self.provider = os.getenv("AGENT_PROVIDER", "ollama").strip().casefold()
+        self.model_name = os.getenv("AGENT_MODEL", "qwen2.5:1.5b" if self.provider == "ollama" else "gpt-5-nano")
+        self.ollama_base_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
         self.store = AgentStore(os.getenv("AGENT_DB", str(self.project_root / "rag_data" / "assistant.sqlite3")))
         self.registry = ExtensionRegistry(self.root / "extensions")
-        self.model = ChatOpenAI(model=self.model_name)
+        self.model = self._model(self.model_name)
         self._locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self._compile()
+
+    def _model(self, model_name: str):
+        if self.provider == "ollama":
+            return ChatOllama(model=model_name, base_url=self.ollama_base_url, temperature=0)
+        if self.provider == "openai":
+            return ChatOpenAI(model=model_name)
+        raise ValueError("AGENT_PROVIDER must be 'ollama' or 'openai'.")
 
     def _compile(self) -> None:
         bound_model = self.model.bind_tools(self.registry.tools)
@@ -152,5 +162,7 @@ class AgentRuntime:
         tools = payload.get("tools") or []
         # Character Room may still have an old Ollama model name saved locally.
         # The adapter always maps that alias to the server's configured model.
-        runnable = self.model.bind_tools(tools) if tools else self.model
+        selected = str(payload.get("model") or self.model_name)
+        model = self._model(selected) if self.provider == "ollama" and selected != self.model_name else self.model
+        runnable = model.bind_tools(tools) if tools else model
         return await runnable.ainvoke(messages)
